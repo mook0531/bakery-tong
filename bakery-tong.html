@@ -65,6 +65,19 @@ button.ex.back{color:var(--accent)}
 .kdot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.6);cursor:pointer}.kdot.sel{width:20px;height:20px;border:3px solid #ffde59;box-shadow:0 0 0 2px #1d1b18}
 .card.flash{animation:fl 2s}@keyframes fl{0%,40%{box-shadow:0 0 0 4px #ffcf4a}}
 @media (max-width:720px){#mapbox{grid-template-columns:1fr;grid-template-rows:360px auto;height:auto}#map{order:-1;height:360px}#mlist{max-height:380px;border-right:0;border-top:1px solid var(--line)}}
+
+/* 초안: 지도 크게 · 목록/카드 작게 */
+#mapbox{grid-template-columns:290px 1fr;height:max(600px,calc(100vh - 200px))}
+.mc{gap:8px;padding:7px 10px}.mc img,.mc .noimg{width:62px;height:46px}.mc .pr{font-size:13px}.mc .mt{font-size:11px}.mc .ds{font-size:12px;-webkit-line-clamp:1}
+.region{margin:16px 0 6px;font-size:1rem}
+.card{grid-template-columns:150px 1fr;gap:12px;padding:9px;border-radius:10px;margin-bottom:7px}
+.ph{width:150px;height:100px;border-radius:7px}.tag{font-size:10px}
+.size{font-size:1.08rem}.fl{font-size:.85rem}.top{gap:6px}.badge{font-size:.68rem;padding:1px 5px}
+.price{font-size:.95rem;margin:1px 0 2px}.price small{font-size:.75rem}
+.desc{font-size:.86rem;margin-bottom:1px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.card .sub{font-size:.76rem;line-height:1.4}
+.act{margin-top:4px;gap:8px}.act a.go{padding:3px 10px;font-size:.8rem;border-radius:6px}.act a.map,.act a.alt{font-size:.78rem}button.ex{padding:2px 8px;font-size:.76rem}
+@media (max-width:720px){.card{grid-template-columns:110px 1fr}.ph{width:110px;height:82px}#mapbox{grid-template-rows:62vh auto}#map{height:62vh}}
 </style>
 </head>
 <body>
@@ -123,7 +136,7 @@ function card(t){
    <div class="top"><span class="size">${t.py?"약 "+t.py+"평":t.area}</span><span class="fl">${t.floor}</span>${t.star?'<span class="badge">★ 추천</span>':""}${st}</div>
    <div class="price">보증금 ${t.price.replace(" / "," · 월 ")}${now}</div>
    <div class="desc">${t.desc}</div>
-   <div class="sub">${t.type} · ${t.area} · 찾은 날 ${t.found}</div>${loc}
+   <div class="sub">${RN[t.r].name.split(" (")[0]} · ${t.type} · ${t.area}${t.loc&&t.loc[2]?" · 📍 "+t.loc[2]:""}</div>
    <div class="act">${dead?"":`<a class="go" href="${link(t.no)}" target="_blank" rel="noopener">매물 보기 ↗</a>`}${map}${alts}<button class="ex${ex?" back":""}" data-k="${t.no}">${ex?"복원":"✕ 제외"}</button></div>
   </div></div>`;
 }
