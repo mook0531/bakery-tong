@@ -70,10 +70,9 @@ button.ex.back{color:var(--accent)}
 @media (max-width:720px){.card{grid-template-columns:110px 1fr}.ph{width:110px;height:82px}#mapbox{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}#map{order:-1;height:62vh}#mlist{max-height:380px;border-right:0;border-top:1px solid var(--line)}}
 
 /* 전체 화면 지도 (구 네이버부동산처럼) */
-.kbub{position:relative;background:var(--c);color:#fff;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;line-height:1.4;font-family:inherit}
-.kbub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--c);border-bottom:0}
-.kbub.sel{border-color:#ffde59;animation:kbl .9s ease-in-out infinite}
-@keyframes kbl{0%,100%{transform:scale(1);box-shadow:0 0 0 3px #ffde59,0 1px 4px rgba(0,0,0,.45)}50%{transform:scale(1.2);box-shadow:0 0 0 8px rgba(255,222,89,.35),0 1px 6px rgba(0,0,0,.5)}}
+.kdot{width:19px!important;height:19px!important;border:3px solid #fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.55)!important}
+.kdot.sel{width:26px!important;height:26px!important;border:4px solid #ffde59!important;animation:kbl .9s ease-in-out infinite}
+@keyframes kbl{0%,100%{transform:scale(1);box-shadow:0 0 0 2px #1d1b18,0 0 0 4px rgba(255,222,89,.9)}50%{transform:scale(1.25);box-shadow:0 0 0 2px #1d1b18,0 0 0 12px rgba(255,222,89,.3)}}
 
 .wrap{max-width:none;padding:0 8px 70px}
 .hrow{display:flex;align-items:baseline;gap:10px;padding:6px 0 2px;min-width:0}.hrow h1{font-size:1.02rem;margin:0;flex:none}
@@ -204,9 +203,9 @@ function drawKakao(rows){const K=kakao.maps;
      styles:[{background:"rgba(168,85,26,.93)",color:"#fff",border:"2px solid #fff",borderRadius:"999px",minWidth:"34px",height:"34px",lineHeight:"30px",textAlign:"center",fontWeight:"700",fontSize:"13px",padding:"0 8px",boxShadow:"0 1px 4px rgba(0,0,0,.4)",cursor:"pointer"}]});
     K.event.addListener(KCL,"clusterclick",cl=>showList(cl.getMarkers().map(o=>o.__k),"선택한 묶음"))}}
   if(KCL)KCL.clear();Object.values(KOV).forEach(o=>o.setMap(null));KOV={};KSEL=null;const b=new K.LatLngBounds();const ovs=[];
-  rows.filter(has).forEach(t=>{const p=new K.LatLng(t.loc[0],t.loc[1]);const el=document.createElement("div");el.className="kbub";el.style.setProperty("--c",COLS[kind(t)]);el.textContent=bubTxt(t);if(isEx(t))el.style.opacity=.4;
+  rows.filter(has).forEach(t=>{const p=new K.LatLng(t.loc[0],t.loc[1]);const el=document.createElement("div");el.className="kdot";el.style.background=COLS[kind(t)];if(isEx(t))el.style.opacity=.4;
    el.title=t.head+(t.fl?" · "+t.fl:"")+" · "+t.price;el.onclick=ev=>{ev.stopPropagation();pick(t._k)};
-   const o=new K.CustomOverlay({position:p,content:el,zIndex:3,yAnchor:1.4,clickable:true});o.__k=t._k;KOV[t._k]=o;ovs.push(o);b.extend(p)});
+   const o=new K.CustomOverlay({position:p,content:el,zIndex:3,clickable:true});o.__k=t._k;KOV[t._k]=o;ovs.push(o);b.extend(p)});
   if(KCL)KCL.addMarkers(ovs);else ovs.forEach(o=>o.setMap(KM));
   const key=g+"|"+q;if(key!==lastKey&&ovs.length){PROG=Date.now();KM.setBounds(b,30,30,30,30);lastKey=key}setTimeout(()=>showList(null),60)}
 function drawLeaflet(rows){if(typeof L==="undefined")return;
