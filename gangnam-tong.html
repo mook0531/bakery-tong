@@ -111,7 +111,7 @@ const I=P.items;I.forEach((t,k)=>{t._k=k});
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("ttl").textContent=P.title;document.title=P.title;
 document.getElementById("lead").innerHTML=P.lead||"";document.getElementById("note").innerHTML=P.note||"";
-if(!P.exKey)document.getElementById("saveRow").style.display="none";
+if(!P.exKey){document.getElementById("saveRow").style.display="none";document.getElementById("showEx").parentElement.style.display="none"}
 if(!I.some(t=>t.star))document.getElementById("starL").style.display="none";
 if(!I.some(t=>t.dead))document.getElementById("deadL").style.display="none";
 const COLS={star:"#a8551a",new:"#2f7d4f",re:"#2f6fb3",dead:"#8a8a8a",base:"#1f4e78"};
