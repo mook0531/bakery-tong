@@ -111,11 +111,14 @@ button.ex.back{color:var(--accent)}
 .sheet .sh-f .pri{background:#ff6a00;border-color:#ff6a00;color:#fff}
 #list{scroll-margin-top:calc(var(--barh,60px) + 8px)}
 .shint{color:var(--sub);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center}
-@media (max-width:720px){.sheet .g3,.sheet .g2{grid-template-columns:1fr}.sheet{padding:14px}}
+@media (max-width:720px){.sheet .g3,.sheet .g2{grid-template-columns:1fr}.sheet{padding:12px 10px}.sheet .sh-h{flex-direction:column;align-items:flex-start;gap:2px}.sheet .sh-h h2{font-size:1.2rem}.sheet .sh-h .no{white-space:normal}.sheet .rt{font-size:.74rem}.sheet .rt th,.sheet .rt td{padding:5px 3px}.sheet .inf td:first-child{width:30%}.sheet .sh-f a,.sheet .sh-f button{padding:7px 10px}}
 /* 인쇄: 소개서만 가로 A4 한 장(273mm 고정 폭으로 그린 뒤 높이에 맞춰 줄임) */
 @page{size:A4 landscape;margin:10mm 12mm}
-html.pr .sheet{width:1030px;max-width:none;border:none;padding:0;margin:0;color:#111;background:#fff}
-html.pr .sheet .g3,html.pr .sheet .g2{grid-template-columns:repeat(3,1fr)}html.pr .sheet .phm,html.pr .sheet .mp,html.pr .sheet .noph{aspect-ratio:16/9}html.pr .sheet .g2{grid-template-columns:1fr 1.25fr}
+html.pr .sheet{width:1030px;height:700px;max-width:none;border:none;padding:0;margin:0;color:#111;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+html.pr .sheet .sh-h,html.pr .sheet .g2,html.pr .sheet .sh-f{flex:none}html.pr .sheet .g3{flex:1 1 auto;min-height:190px;grid-template-rows:minmax(0,1fr);margin-bottom:10px}
+html.pr .sheet .g3 .bx{display:flex;flex-direction:column;min-height:0}html.pr .sheet .g3 .phm,html.pr .sheet .g3 .mp,html.pr .sheet .g3 .noph{aspect-ratio:auto!important;flex:1;min-height:0;height:auto}
+html.pr .sheet .g3 .ki{flex:1;overflow:hidden;min-height:0}html.pr .sheet .ths{display:none}html.pr .sheet table{font-size:.78rem}html.pr .sheet td,html.pr .sheet th{padding:4px 8px}html.pr .sheet .ki{font-size:.8rem;min-height:0;padding:6px 10px 6px 24px}html.pr .sheet .ki li{margin:1px 0}html.pr .sheet .bx h4{margin:0 0 4px}html.pr .sheet .sh-h{margin-bottom:8px;padding-bottom:5px}html.pr .sheet .sh-h h2{font-size:1.3rem}html.pr .sheet .sh-f{margin-top:8px;padding-top:6px}
+html.pr .sheet .g3,html.pr .sheet .g2{grid-template-columns:repeat(3,1fr)}html.pr .sheet .g2{grid-template-columns:1fr 1.25fr}
 @media print{html.pr body *{visibility:hidden}html.pr .sheet,html.pr .sheet *{visibility:visible}html.pr .sheet{position:absolute;left:0;top:0}
  html.pr .sh-f a,html.pr .sh-f button{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}html.pr body,html.pr .wrap{background:#fff}}
 </style>
@@ -224,8 +227,10 @@ function drawSheet(scroll){const box=document.getElementById("list"),t=SHK!=null
   if(!t||!SHOWN.includes(t)){box.innerHTML='<div class="shint">지도의 점이나 왼쪽 목록에서 매물을 누르면 옆에 창이 뜨고, 그 창의 <b>자세히</b>를 누르면 소개서가 여기 나옵니다.<br>임대는 면적·보증금·월세 표, 매매는 가격·단가 표와 지적편집도로 보여 드립니다.</div>';return}
   box.innerHTML=sheet(t);sheetMaps(t);if(scroll)setTimeout(()=>{const bh=document.querySelector(".bar").offsetHeight;window.scrollTo({top:box.getBoundingClientRect().top+scrollY-bh-8})},80)}
 function fitPrint(){const sh=document.querySelector("#list .sheet");if(!sh)return;document.documentElement.classList.add("pr");sh.style.zoom=1;
-  const h=sh.scrollHeight,max=700;sh.style.zoom=h>max?(max/h).toFixed(3):1}
-addEventListener("beforeprint",fitPrint);addEventListener("afterprint",()=>{document.documentElement.classList.remove("pr");const sh=document.querySelector("#list .sheet");if(sh)sh.style.zoom=""});
+  sh.style.height="";const h=sh.scrollHeight;if(h>701){sh.style.height=h+"px";sh.style.zoom=(700/h).toFixed(3)}}
+// 인쇄 버튼: 인쇄 크기로 바꾼 뒤 지도를 그 크기로 다시 그리고, 그림이 뜰 시간을 준 다음 인쇄
+function printSheet(){const t=SHK!=null?I[SHK]:null;fitPrint();if(t&&has(t)){["shloc","shcad"].forEach(i=>{const e=document.getElementById(i);if(e)e.innerHTML=""});sheetMaps(t)}setTimeout(()=>window.print(),1200)}
+addEventListener("beforeprint",fitPrint);addEventListener("afterprint",()=>{document.documentElement.classList.remove("pr");const sh=document.querySelector("#list .sheet");if(sh){sh.style.zoom="";sh.style.height=""}drawSheet(false)});
 function autoSh(t){const pr=String(t.price||""),sale=/매매/.test(pr),v=has(t)?t.loc:null,hd=String(t.head||"");
   const py=(hd.match(/([\d,.]+)\s*평/)||[])[1],m2=(hd.match(/([\d,.]+)\s*㎡/)||[])[1];
   const P2=py?+py.replace(/,/g,""):m2?+m2.replace(/,/g,"")*0.3025:null,M2=m2?+m2.replace(/,/g,""):P2?P2/0.3025:null;
@@ -253,7 +258,7 @@ function sheet(t){const s=t.sh||autoSh(t),sale=s.deal==="매매",v=has(t)?t.loc:
   return `<div class="sheet"><div class="sh-h"><h2><span class="tg">${sale?"매매":"임대"}</span>${esc(s.title||t.desc)}</h2><span class="no">${t.star?"★ 추천 · ":""}${esc(t.r)}</span></div>
    <div class="g3">${photo}${loc}${sale?cad:ki}</div>
    <div class="g2">${inf}${right}</div>
-   <div class="sh-f"><span>${esc(s.src||"")}</span>${t.url&&!t.dead?`<a class="pri" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.urlLabel||"매물 열기")} ↗</a>`:""}${v?`<a href="https://map.kakao.com/link/roadview/${v[0]},${v[1]}" target="_blank" rel="noopener">로드뷰</a><a href="https://map.kakao.com/link/map/${encodeURIComponent(String(v[2]||t.head).replace(/,/g," "))},${v[0]},${v[1]}" target="_blank" rel="noopener">카카오맵</a>`:""}<button onclick="window.print()">인쇄 (가로 A4 한 장)</button>${P.exKey?`<button class="ex${ex?" back":""}" data-k="${esc(t.id)}" style="border-color:var(--warn);color:var(--warn)">${ex?"복원":"✕ 제외"}</button>`:""}</div></div>`}
+   <div class="sh-f"><span>${esc(s.src||"")}</span>${t.url&&!t.dead?`<a class="pri" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.urlLabel||"매물 열기")} ↗</a>`:""}${v?`<a href="https://map.kakao.com/link/roadview/${v[0]},${v[1]}" target="_blank" rel="noopener">로드뷰</a><a href="https://map.kakao.com/link/map/${encodeURIComponent(String(v[2]||t.head).replace(/,/g," "))},${v[0]},${v[1]}" target="_blank" rel="noopener">카카오맵</a>`:""}<button onclick="printSheet()">인쇄 (가로 A4 한 장)</button>${P.exKey?`<button class="ex${ex?" back":""}" data-k="${esc(t.id)}" style="border-color:var(--warn);color:var(--warn)">${ex?"복원":"✕ 제외"}</button>`:""}</div></div>`}
 function sheetMaps(t){if(!has(t))return;const v=t.loc;
   document.querySelectorAll(".sheet .ths img").forEach(i=>i.onclick=()=>{document.getElementById("shph").src=i.dataset.sp});
   if(KK){const K=kakao.maps,p=new K.LatLng(v[0],v[1]);
