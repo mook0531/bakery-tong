@@ -232,7 +232,7 @@ function autoSh(t){const pr=String(t.price||""),sale=/매매/.test(pr),v=has(t)?
   const info=[["물건 주소",v?(v[2]||"")+(v[3]?" · "+v[3]:""):t.sub||""],["면적",hd],["층",t.fl||""],["지역",t.r||""]].filter(r=>r[1]).concat((t.rows||[]).filter(r=>r[1]).map(r=>[r[0],r[1],1]));
   const sh={deal:sale?"매매":"임대",title:t.desc||hd,info,issues:[t.desc,t.sub].filter(Boolean),src:"출처: "+(t.urlLabel||"광고")+" · 참고용"};
   if(sale)sh.pr={total:pr.replace(/^매매\s*/,"")};
-  else{const q=pr.replace(/^(임대|월세|전세)\s*·?\s*/,"").replace(/보증금\s*/,""),m=q.split(/\s*[\/·]\s*(?:월\s*)?/);
+  else{const q=pr.replace(/^(임대|월세|전세)\s*·?\s*/,"").replace(/보증금\s*/,""),m=q.split(/\s*[\/·]\s*(?:월세|월)?\s*/);
     sh.rt={part:t.fl||"임대 부분",m2:M2?M2.toFixed(1):"-",py:P2?P2.toFixed(1):"-",dep:m[0]||"-",mon:/전세/.test(pr)?"- (전세)":(m[1]||"-"),move:"협의",note:"면적은 광고 기준 · 금액 단위는 광고 그대로(숫자만 있으면 만원)"}}
   return sh}
 function sheet(t){const s=t.sh||autoSh(t),sale=s.deal==="매매",v=has(t)?t.loc:null,ex=isEx(t),ph=t.photos||[];
