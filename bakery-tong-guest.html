@@ -202,7 +202,7 @@ function closeDet(){const b=document.getElementById("mapbox");if(!b.classList.co
 function setBarH(){document.documentElement.style.setProperty("--barh",document.querySelector(".bar").offsetHeight+"px")}addEventListener("resize",setBarH);
 function detail(k,back){const t=I[k];if(!t)return;SEL=k;selDot(k);const v=has(t)?t.loc:null,ex=isEx(t);
   const rows=(t.rows||[]).filter(r=>r[1]!=null&&r[1]!=="").map(([a,b])=>`<tr><td>${esc(a)}</td><td>${b}</td></tr>`).join("");
-  document.getElementById("mdet").innerHTML=`<button id="mdclose" title="닫기">✕</button><div class="md">${bdg(t)}
+  document.getElementById("mdet").innerHTML=`<button id="mdclose" title="닫기">✕</button><div class="md">${bdg(t)}${P.sheet?`<button data-card="${k}" style="display:block;width:100%;margin:8px 0;padding:9px;border:0;border-radius:8px;background:#ff6a00;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer">자세히 보기 ↓ (소개서)</button>`:""}
    ${t.photos&&t.photos.length?`<div class="phs">${t.photos.map(f=>`<img src="${esc(SRC(f))}" alt="">`).join("")}</div>${t.sky?'<div class="sub">항공사진 (대략 위치)</div>':""}`:'<div class="sub" style="margin:8px 0">사진 없음</div>'}
    <h3>${esc(t.desc)}</h3><table>
    <tr><td>가격</td><td><b>${esc(t.price)}</b></td></tr>
