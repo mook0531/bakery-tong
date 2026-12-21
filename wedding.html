@@ -218,8 +218,17 @@ let SHOWN=[],SHK=null;
 function drawSheet(scroll){const box=document.getElementById("list"),t=SHK!=null?I[SHK]:null;
   if(!t||!SHOWN.includes(t)){box.innerHTML='<div class="shint">지도의 점이나 왼쪽 목록에서 매물을 누르면 옆에 창이 뜨고, 그 창의 <b>자세히</b>를 누르면 소개서가 여기 나옵니다.<br>임대는 면적·보증금·월세 표, 매매는 가격·단가 표와 지적편집도로 보여 드립니다.</div>';return}
   box.innerHTML=sheet(t);sheetMaps(t);if(scroll)setTimeout(()=>{const bh=document.querySelector(".bar").offsetHeight;window.scrollTo({top:box.getBoundingClientRect().top+scrollY-bh-8})},80)}
-function sheet(t){const s=t.sh||{},sale=s.deal==="매매",v=has(t)?t.loc:null,ex=isEx(t),ph=t.photos||[];
-  const tr=r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`;
+function autoSh(t){const pr=String(t.price||""),sale=/매매/.test(pr),v=has(t)?t.loc:null,hd=String(t.head||"");
+  const py=(hd.match(/([\d,.]+)\s*평/)||[])[1],m2=(hd.match(/([\d,.]+)\s*㎡/)||[])[1];
+  const P2=py?+py.replace(/,/g,""):m2?+m2.replace(/,/g,"")*0.3025:null,M2=m2?+m2.replace(/,/g,""):P2?P2/0.3025:null;
+  const info=[["물건 주소",v?(v[2]||"")+(v[3]?" · "+v[3]:""):t.sub||""],["면적",hd],["층",t.fl||""],["지역",t.r||""]].filter(r=>r[1]).concat((t.rows||[]).filter(r=>r[1]).map(r=>[r[0],r[1],1]));
+  const sh={deal:sale?"매매":"임대",title:t.desc||hd,info,issues:[t.desc,t.sub].filter(Boolean),src:"출처: "+(t.urlLabel||"광고")+" · 참고용"};
+  if(sale)sh.pr={total:pr.replace(/^매매\s*/,"")};
+  else{const q=pr.replace(/^(임대|월세|전세)\s*·?\s*/,"").replace(/보증금\s*/,""),m=q.split(/\s*[\/·]\s*(?:월\s*)?/);
+    sh.rt={part:t.fl||"임대 부분",m2:M2?M2.toFixed(1):"-",py:P2?P2.toFixed(1):"-",dep:m[0]||"-",mon:/전세/.test(pr)?"- (전세)":(m[1]||"-"),move:"협의",note:"면적은 광고 기준 · 금액 단위는 광고 그대로(숫자만 있으면 만원)"}}
+  return sh}
+function sheet(t){const s=t.sh||autoSh(t),sale=s.deal==="매매",v=has(t)?t.loc:null,ex=isEx(t),ph=t.photos||[];
+  const tr=r=>`<tr><td>${esc(r[0])}</td><td>${r[2]?r[1]:esc(r[1])}</td></tr>`;
   const photo=`<div class="bx"><h4>PHOTO</h4>${ph.length?`<img class="phm" id="shph" src="${esc(SRC(ph[0]))}" alt="">${ph.length>1?`<div class="ths">${ph.map(f=>`<img src="${esc(SRC(f))}" data-sp="${esc(SRC(f))}" alt="">`).join("")}</div>`:""}`:'<div class="noph">광고에 사진 없음</div>'}</div>`;
   const loc=`<div class="bx"><h4>LOCATION</h4><div class="mp" id="shloc">${v?"":'<div class="noph">위치 비공개 매물</div>'}</div></div>`;
   const ki=`<div class="bx"><h4>KEY ISSUE</h4><ul class="ki">${(s.issues||[t.desc]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
