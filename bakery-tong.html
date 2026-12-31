@@ -318,5 +318,52 @@ setBarH();render();
 </script>
 
 <!--made-by-make_view-->
+<!-- 열어본매물표시: 매물 링크를 한 번 누르면 그 링크와 줄에 표시를 남김(이 브라우저에만 저장) -->
+<style id="seenMarkCss">
+a.seen-link:not(.photo){background:#7b8494!important;color:#fff!important;border-color:#7b8494!important;opacity:.9;border-radius:6px}
+a.seen-link:not(.photo)::after{content:" ✓ 열어 봄";font-weight:700}
+tr.seen-row>td{background-color:rgba(123,132,148,.13)!important}
+tr.seen-row>td:first-child{box-shadow:inset 4px 0 0 #7b8494}
+.card.seen-row{background-color:rgba(123,132,148,.13)!important;outline:3px solid #7b8494;outline-offset:-3px}
+.card.seen-row a.photo img{opacity:.75}
+#seenBar{position:fixed;right:14px;bottom:14px;z-index:9999;background:#fff;color:#333;border:1px solid #ccc;border-radius:8px;padding:6px 10px;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#seenBar button{margin-left:6px;font-size:12px;cursor:pointer}
+@media (prefers-color-scheme: dark){#seenBar{background:#222;color:#eee;border-color:#555}}
+</style>
+<script id="seenMarkJs">
+(function(){
+  var K = "seen_" + decodeURIComponent(location.pathname.split("/").pop() || "page");
+  var S; try { S = new Set(JSON.parse(localStorage.getItem(K) || "[]")); } catch (_) { S = new Set(); }
+  function save(){ try { localStorage.setItem(K, JSON.stringify(Array.from(S))); } catch (_) {} }
+  function rowOf(a){ return a.closest("tr") || a.closest(".card") || a.closest("li") || a.closest("article"); }
+  function mark(){
+    document.querySelectorAll(".seen-row").forEach(function(r){ r.classList.remove("seen-row"); });
+    document.querySelectorAll("a[href^='http']").forEach(function(a){
+      var on = S.has(a.href);
+      a.classList.toggle("seen-link", on);
+      if (on) { var r = rowOf(a); if (r) r.classList.add("seen-row"); }
+    });
+    var c = document.getElementById("seenCnt"); if (c) c.textContent = S.size;
+  }
+  document.addEventListener("click", function(e){
+    var a = e.target.closest && e.target.closest("a[href^='http']");
+    if (!a || a.closest("#seenBar")) return;
+    S.add(a.href); save(); setTimeout(mark, 0);
+  }, true);
+  var t = null;
+  new MutationObserver(function(ms){
+    if (ms.every(function(m){ return m.type === "attributes"; })) return;
+    clearTimeout(t); t = setTimeout(mark, 30);
+  }).observe(document.body, { childList: true, subtree: true });
+  var bar = document.createElement("div"); bar.id = "seenBar";
+  bar.innerHTML = '열어 본 매물 <b id="seenCnt">0</b>개 <button type="button">표시 지우기</button>';
+  bar.querySelector("button").onclick = function(){
+    if (!confirm("열어 본 표시를 모두 지울까요?")) return;
+    S = new Set(); save(); mark();
+  };
+  document.body.appendChild(bar);
+  mark();
+})();
+</script>
 </body>
 </html>
